@@ -27,6 +27,7 @@ struct Briefing: View {
                     case .needsAccess:
                         needsAccess
                     case .ready:
+                        WorkingStrip()
                         diskCard
                         planCard
                         ForEach(steps) { shelf in

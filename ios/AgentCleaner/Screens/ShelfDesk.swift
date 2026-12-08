@@ -25,7 +25,16 @@ struct ShelfDesk: View {
                     Label(receipt, systemImage: "checkmark.seal.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Look.pine)
                 }
-                if sets.isEmpty {
+                WorkingStrip()
+                if sets.isEmpty && scout.busy {
+                    VStack(spacing: 10) {
+                        AgentFace(size: 54)
+                        Text("Still looking").font(.system(.headline, design: .rounded))
+                        Text("Items will show up here as soon as the scan finishes.")
+                            .font(.footnote).foregroundStyle(Look.mist).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity).padding(.top, 50)
+                } else if sets.isEmpty {
                     Text("Nothing left here.").font(.headline).frame(maxWidth: .infinity).padding(.top, 60)
                 } else if shelf.comesInSets {
                     ForEach(sets) { set in SetStrip(shelf: shelf, set: set) }
@@ -154,6 +163,7 @@ struct Shelves: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                WorkingStrip().padding(.horizontal, 16).padding(.top, 8)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(Shelf.allCases) { shelf in
                         NavigationLink { ShelfDesk(shelf: shelf) } label: { card(shelf) }.buttonStyle(.plain)
@@ -170,7 +180,7 @@ struct Shelves: View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: shelf.symbol).font(.title2).foregroundStyle(Look.pine)
             Text(shelf.title).font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Look.ink)
-            Text("\(scout.count(on: shelf)) · \(scout.weight(of: shelf).asSize)")
+            Text(scout.busy && scout.count(on: shelf) == 0 ? "Scanning…" : "\(scout.count(on: shelf)) · \(scout.weight(of: shelf).asSize)")
                 .font(.caption).foregroundStyle(Look.mist)
         }
         .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)

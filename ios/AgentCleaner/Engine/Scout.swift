@@ -12,19 +12,39 @@ final class Scout: ObservableObject {
     @Published var rules = HouseRules.load() { didSet { rules.save(); remark() } }
     @Published var libraryCount = 0
 
+    /// True while a fresh sweep runs behind results from the last visit.
+    @Published var refreshing = false
+    @Published var progress = 0.0
+
+    /// Still working, so an empty shelf may only be empty for now.
+    var busy: Bool {
+        if case .sweeping = stage { return true }
+        return stage == .idle || refreshing
+    }
+
     func begin() async {
         var status = Gallery.access
         if status == .notDetermined { status = await Gallery.askAccess() }
         guard status == .authorized || status == .limited else { stage = .needsAccess; return }
+        if let saved = Ledger.load() {
+            found = saved.shelves
+            libraryCount = saved.count
+            remark()
+            stage = .ready
+            refreshing = true
+        }
         await sweep()
     }
 
     func sweep() async {
-        stage = .sweeping(0)
+        progress = 0
+        if stage == .ready { refreshing = true } else { stage = .sweeping(0) }
         let result = await Task.detached(priority: .userInitiated) { [weak self] in
             Scout.walk { fraction in
                 Task { @MainActor in
-                    if case .sweeping = self?.stage { self?.stage = .sweeping(fraction) }
+                    guard let self else { return }
+                    self.progress = fraction
+                    if case .sweeping = self.stage { self.stage = .sweeping(fraction) }
                 }
             }
         }.value
@@ -32,6 +52,8 @@ final class Scout: ObservableObject {
         libraryCount = result.count
         remark()
         stage = .ready
+        refreshing = false
+        Ledger.save(result)
     }
 
     /// Re-applies the house rules to decide what is pre-marked.
@@ -109,6 +131,7 @@ final class Scout: ObservableObject {
             found[shelf] = kept
             marked[shelf] = (marked[shelf] ?? []).subtracting(gone)
         }
+        if !refreshing { Ledger.save(Haul(shelves: found, count: max(0, libraryCount - gone.count))) }
     }
 
     // MARK: - The walk (background)
@@ -201,5 +224,32 @@ extension Scout {
         let freed = going.reduce(0) { $0 + $1.bytes }
         Allowance.recordFreed(freed)
         return freed
+    }
+}
+
+/// Remembers the last sweep on disk so shelves are filled the moment the app opens.
+enum Ledger {
+    private struct Page: Codable { var count: Int; var shelves: [String: [Cluster]] }
+
+    private static var spot: URL {
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        return folder.appendingPathComponent("last-sweep.json")
+    }
+
+    static func save(_ haul: Scout.Haul) {
+        var named: [String: [Cluster]] = [:]
+        for (shelf, sets) in haul.shelves { named[shelf.rawValue] = sets }
+        let page = Page(count: haul.count, shelves: named)
+        DispatchQueue.global(qos: .utility).async {
+            if let data = try? JSONEncoder().encode(page) { try? data.write(to: spot, options: .atomic) }
+        }
+    }
+
+    static func load() -> Scout.Haul? {
+        guard let data = try? Data(contentsOf: spot),
+              let page = try? JSONDecoder().decode(Page.self, from: data) else { return nil }
+        var shelves: [Shelf: [Cluster]] = [:]
+        for (name, sets) in page.shelves { if let shelf = Shelf(rawValue: name) { shelves[shelf] = sets } }
+        return Scout.Haul(shelves: shelves, count: page.count)
     }
 }

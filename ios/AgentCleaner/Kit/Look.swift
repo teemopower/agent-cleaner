@@ -66,3 +66,21 @@ struct Thumb: View {
             .task(id: id) { picture = await Gallery.picture(id, side: 320) }
     }
 }
+
+/// A slim strip that says the agent is still working, with how far along it is.
+struct WorkingStrip: View {
+    @EnvironmentObject private var scout: Scout
+    var body: some View {
+        if scout.busy {
+            HStack(spacing: 10) {
+                ProgressView().controlSize(.small)
+                Text(scout.refreshing ? "Checking for new photos" : "Scanning your library")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Look.ink)
+                Spacer()
+                Text("\(Int(scout.progress * 100))%").font(.footnote.monospacedDigit()).foregroundStyle(Look.mist)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(Look.spark.opacity(0.16), in: Capsule())
+        }
+    }
+}

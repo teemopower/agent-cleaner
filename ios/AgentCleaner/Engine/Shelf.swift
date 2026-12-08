@@ -57,7 +57,7 @@ enum Shelf: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-struct Shot: Identifiable, Hashable {
+struct Shot: Identifiable, Hashable, Codable {
     let id: String
     let bytes: Int64
     let taken: Date?
@@ -68,10 +68,12 @@ struct Shot: Identifiable, Hashable {
     let isClip: Bool
 }
 
-struct Cluster: Identifiable {
-    let id = UUID()
+struct Cluster: Identifiable, Codable {
+    var id = UUID()
     var shots: [Shot]
     var keeper: String?
+
+    private enum CodingKeys: String, CodingKey { case shots, keeper }
 
     var bytes: Int64 { shots.reduce(0) { $0 + $1.bytes } }
 }
