@@ -56,6 +56,7 @@ struct Counter: View {
         }
         .padding(24)
         .background(Look.paper.ignoresSafeArea())
+        .task { if till.offer == nil { await till.load() } }
     }
 }
 
