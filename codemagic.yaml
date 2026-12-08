@@ -1,0 +1,29 @@
+# Signs the iPhone app and sends it to App Store Connect for TestFlight. Never submits for review.
+workflows:
+  agent-cleaner-ios:
+    name: Agent Cleaner iOS to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    working_directory: ios
+    integrations:
+      app_store_connect: Fold & Fly ASC API key
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.adaptationapps.agentcleaner
+    scripts:
+      - name: Number the build
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+      - name: Make the Xcode project
+        script: brew install xcodegen && xcodegen generate
+      - name: Apply signing
+        script: xcode-project use-profiles
+      - name: Archive
+        script: xcode-project build-ipa --project AgentCleaner.xcodeproj --scheme AgentCleaner --config Release
+    artifacts:
+      - ios/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
