@@ -15,9 +15,6 @@ struct Toolbox: View {
                 Section("Private") {
                     NavigationLink { VaultDoor() } label: { row("lock.square.stack", "Private vault", "Keep chosen photos and videos behind a PIN") }
                 }
-                Section("For fun") {
-                    NavigationLink { GlowBench() } label: { row("bolt.batteryblock", "Charging animation", "A full-screen show when you plug in") }
-                }
             }
             .scrollContentBackground(.hidden)
             .background(Look.paper.ignoresSafeArea())
