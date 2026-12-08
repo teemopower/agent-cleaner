@@ -5,6 +5,7 @@ struct AgentCleanerApp: App {
     @StateObject private var scout = Scout()
     @StateObject private var till = Till()
     @AppStorage("welcomed") private var welcomed = false
+    @State private var showGlow = false
 
     var body: some Scene {
         WindowGroup {
@@ -15,6 +16,8 @@ struct AgentCleanerApp: App {
             .environmentObject(till)
             .tint(Look.pine)
             .preferredColorScheme(.light)
+            .onOpenURL { link in if link.host == "charge" { showGlow = true } }
+            .fullScreenCover(isPresented: $showGlow) { GlowCurtain() }
         }
     }
 }

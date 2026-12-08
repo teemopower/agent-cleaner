@@ -12,6 +12,12 @@ struct Toolbox: View {
                 Section("Tidy up") {
                     NavigationLink { ContactBench() } label: { row("person.2.badge.gearshape", "Merge contacts", "Fold repeated cards into one") }
                 }
+                Section("Private") {
+                    NavigationLink { VaultDoor() } label: { row("lock.square.stack", "Private vault", "Keep chosen photos and videos behind a PIN") }
+                }
+                Section("For fun") {
+                    NavigationLink { GlowBench() } label: { row("bolt.batteryblock", "Charging animation", "A full-screen show when you plug in") }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Look.paper.ignoresSafeArea())

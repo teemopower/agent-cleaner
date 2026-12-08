@@ -33,6 +33,10 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSPhotoLibraryUsageDescription: Agent Cleaner looks through your photos and videos on this iPhone to find duplicates, lookalikes and large files. Nothing leaves your device.
         NSPhotoLibraryAddUsageDescription: Agent Cleaner saves smaller copies of the photos and videos you choose to shrink.
+        NSFaceIDUsageDescription: Agent Cleaner uses Face ID to open your private vault.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.adaptationapps.agentcleaner
+            CFBundleURLSchemes: [agentcleaner]
         NSContactsUsageDescription: Agent Cleaner reads your contacts on this iPhone to find duplicates you can merge. Nothing leaves your device.
 schemes:
   AgentCleaner:
