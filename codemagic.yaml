@@ -10,8 +10,11 @@ workflows:
     environment:
       xcode: latest
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.adaptationapps.agentcleaner
+        provisioning_profiles:
+          - agent-cleaner-app-store
+          - agent-cleaner-widgets-app-store
+        certificates:
+          - fold-and-fly-distribution
     scripts:
       - name: Number the build
         script: |
