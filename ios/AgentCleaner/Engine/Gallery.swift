@@ -34,6 +34,21 @@ enum Gallery {
              isClip: asset.mediaType == .video)
     }
 
+    /// A larger look at one photo, used only to judge sharpness.
+    static func closeUp(_ asset: PHAsset) -> CGImage? {
+        let ask = PHImageRequestOptions()
+        ask.isSynchronous = true
+        ask.deliveryMode = .highQualityFormat
+        ask.resizeMode = .fast
+        ask.isNetworkAccessAllowed = false
+        var found: CGImage?
+        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 256, height: 256),
+                                              contentMode: .aspectFill, options: ask) { image, _ in
+            found = image?.cgImage
+        }
+        return found
+    }
+
     /// Small, fast, blocking thumbnail for fingerprinting. Call off the main thread.
     static func speck(_ asset: PHAsset) -> CGImage? {
         // The quick thumbnail is tried first; some items only answer the fuller request.
