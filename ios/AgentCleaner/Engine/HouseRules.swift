@@ -60,6 +60,7 @@ struct Allowance {
     static func recordFreed(_ bytes: Int64) {
         let d = UserDefaults.standard
         d.set(d.integer(forKey: "lifetime.freed") + Int(bytes), forKey: "lifetime.freed")
+        Task { @MainActor in Applause.shared.cleaned(bytes) }
     }
 
     static var lifetimeFreed: Int64 { Int64(UserDefaults.standard.integer(forKey: "lifetime.freed")) }
