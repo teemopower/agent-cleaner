@@ -19,7 +19,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.adaptationapps.agentcleaner"
+        applicationId = "com.adaptationapps.agentcleaner.android"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
