@@ -59,26 +59,16 @@ enum Pixels {
         return percentile(hist, total: total, 0.995) / 2
     }
 
-    /// How steep the sharpest edges stay when the picture is looked at twice as large.
-    /// Sharp photos score about 0.67 or more, clearly blurred ones about 0.6 or less,
-    /// whatever the scene or sensor noise. Nearly flat pictures (a wall, the sky, a dark room) return nil.
+    /// How steep the sharpest edges are compared with the picture's own contrast range.
+    /// Sharp photos score about 0.25 or more; blurred ones (motion, out of focus) about 0.2 or less,
+    /// whatever the scene. Nearly flat pictures (a wall, the sky, a dark room) return nil.
     static func crispness(of image: CGImage) -> Double? {
-        let fine = 512, coarse = 256
-        guard let g = gray(image, width: fine, height: fine, quality: .high) else { return nil }
+        let side = 512
+        guard let g = gray(image, width: side, height: side, quality: .high) else { return nil }
         var tones = [Int](repeating: 0, count: 256)
         for v in g { tones[Int(v)] += 1 }
         let spread = percentile(tones, total: g.count, 0.95) - percentile(tones, total: g.count, 0.05)
         if spread < 20 { return nil }
-        var half = [UInt8](repeating: 0, count: coarse * coarse)
-        for y in 0..<coarse {
-            for x in 0..<coarse {
-                let a = Int(g[(2 * y) * fine + 2 * x]) + Int(g[(2 * y) * fine + 2 * x + 1])
-                let b = Int(g[(2 * y + 1) * fine + 2 * x]) + Int(g[(2 * y + 1) * fine + 2 * x + 1])
-                half[y * coarse + x] = UInt8((a + b) / 4)
-            }
-        }
-        let coarsePeak = peakEdge(half, side: coarse)
-        if coarsePeak < 1 { return nil }
-        return peakEdge(g, side: fine) / coarsePeak
+        return peakEdge(g, side: side) / spread
     }
 }

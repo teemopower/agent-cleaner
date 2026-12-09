@@ -160,7 +160,7 @@ final class Scout: ObservableObject {
                     if let code = Pixels.code(for: speck) {
                         stillPrints.append(Imprint(shot: shot, code: code, width: asset.pixelWidth, height: asset.pixelHeight))
                     }
-                    if !isGrab, let close = Gallery.closeUp(asset), let crisp = Pixels.crispness(of: close), crisp < 0.6 { soft.append(shot) }
+                    if !isGrab, let close = Gallery.closeUp(asset), let crisp = Pixels.crispness(of: close), crisp < 0.22 { soft.append(shot) }
                 }
             }
             seen += 1
