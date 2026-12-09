@@ -11,7 +11,8 @@ struct Counter: View {
         "Run the agent's whole plan in one tap",
         "No monthly limit on what you clear",
         "Unlimited video shrinking and Live Photo conversion",
-        "Merge duplicate contacts",
+        "Merge duplicate contacts and lighten old photos",
+        "A private vault behind a PIN or Face ID",
     ]
 
     var body: some View {
@@ -71,6 +72,7 @@ struct Preferences: View {
     @EnvironmentObject private var till: Till
     @Environment(\.dismiss) private var dismiss
     @State private var showCounter = false
+    @AppStorage("nudge.on") private var nudge = false
 
     var body: some View {
         NavigationStack {
@@ -79,6 +81,12 @@ struct Preferences: View {
                     Toggle("Never pick favorites", isOn: $scout.rules.spareStarred)
                     Toggle("Never pick edited photos", isOn: $scout.rules.spareTouchedUp)
                     Stepper("Leave the last \(scout.rules.spareRecentDays) days alone", value: $scout.rules.spareRecentDays, in: 0...60)
+                }
+                Section("Reminder") {
+                    Toggle("Monthly tidy-up reminder", isOn: $nudge)
+                        .onChange(of: nudge) { _, on in
+                            if on { Task { if !(await Nudge.turnOn()) { nudge = false } } } else { Nudge.turnOff() }
+                        }
                 }
                 Section("Pro") {
                     if till.unlocked {

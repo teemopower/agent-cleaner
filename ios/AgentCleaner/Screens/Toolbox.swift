@@ -8,9 +8,11 @@ struct Toolbox: View {
                 Section("Shrink without losing the moment") {
                     NavigationLink { LiveBench() } label: { row("livephoto", "Live Photo to still", "Keep the picture, drop the hidden video") }
                     NavigationLink { ShrinkBench() } label: { row("arrow.down.right.and.arrow.up.left", "Shrink videos", "Re-save big clips at 1080p in a smaller format") }
+                    NavigationLink { LightenBench() } label: { row("photo.badge.arrow.down", "Lighter photos", "Re-save old JPEG photos as smaller HEIC files") }
                 }
                 Section("Tidy up") {
                     NavigationLink { ContactBench() } label: { row("person.2.badge.gearshape", "Merge contacts", "Fold repeated cards into one") }
+                    NavigationLink { DatebookBench() } label: { row("calendar.badge.minus", "Old calendar events", "Clear out one-off events from years ago") }
                 }
                 Section("Private") {
                     NavigationLink { VaultDoor() } label: { row("lock.square.stack", "Private vault", "Keep chosen photos and videos behind a PIN") }
