@@ -16,12 +16,11 @@ jobs:
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl privacy "$DEV" grant photos com.adaptationapps.agentcleaner || true
           brew install xcodegen && (cd ios && xcodegen generate)
-          (cd ios && xcodebuild build -project AgentCleaner.xcodeproj -scheme AgentCleaner -configuration Debug -destination "id=$DEV" \
-            -derivedDataPath dd CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
-            || (grep -E "error" build.log | head -30; exit 1))
-          APP=$(find ios/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
-          xcrun simctl install "$DEV" "$APP"
-          xcrun simctl privacy "$DEV" grant photos com.adaptationapps.agentcleaner || true
+          # Builds a Debug app, installs it and taps "Allow Full Access" on the photo prompt.
+          (cd ios && xcodebuild test -project AgentCleaner.xcodeproj -scheme AgentCleaner -configuration Debug -destination "id=$DEV" \
+            -derivedDataPath dd -only-testing:AgentCleanerUITests CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO > test.log 2>&1 \
+            || (grep -E "error|failed|Fail" test.log | head -30; tail -15 test.log; exit 1))
+          xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner || true
           mkdir -p out
           xcrun simctl io "$DEV" recordVideo --codec=h264 --force out/rating-prompt.mp4 &
           REC=$!
