@@ -21,6 +21,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.adaptationapps.agentcleaner
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: AgentWidgets
     info:
       path: AgentCleaner/Info.plist
       properties:
@@ -36,6 +38,24 @@ targets:
         NSFaceIDUsageDescription: Agent Cleaner uses Face ID to open your private vault.
         NSCalendarsFullAccessUsageDescription: Agent Cleaner reads your calendars on this iPhone so you can remove old events you choose. Nothing leaves your device.
         NSContactsUsageDescription: Agent Cleaner reads your contacts on this iPhone to find duplicates you can merge. Nothing leaves your device.
+  AgentWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adaptationapps.agentcleaner.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Agent Cleaner
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
   AgentCleaner:
     build:

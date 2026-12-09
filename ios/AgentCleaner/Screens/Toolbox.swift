@@ -14,6 +14,9 @@ struct Toolbox: View {
                     NavigationLink { ContactBench() } label: { row("person.2.badge.gearshape", "Merge contacts", "Fold repeated cards into one") }
                     NavigationLink { DatebookBench() } label: { row("calendar.badge.minus", "Old calendar events", "Clear out one-off events from years ago") }
                 }
+                Section("Home Screen") {
+                    NavigationLink { WidgetGuide() } label: { row("square.grid.2x2", "Storage widget", "See free space and battery at a glance") }
+                }
                 Section("Private") {
                     NavigationLink { VaultDoor() } label: { row("lock.square.stack", "Private vault", "Keep chosen photos and videos behind a PIN") }
                 }
@@ -188,5 +191,35 @@ struct ContactBench: View {
             matches = foundMatches
             if foundMatches.isEmpty { state = "No repeated contacts found." }
         }
+    }
+}
+
+struct WidgetGuide: View {
+    private let steps = [
+        "Touch and hold an empty spot on your Home Screen.",
+        "Tap Edit at the top, then Add Widget.",
+        "Search for Agent Cleaner.",
+        "Pick the small size for storage, or the wide size for storage and battery.",
+    ]
+
+    var body: some View {
+        List {
+            Section("Add the widget") {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .top, spacing: 12) {
+                        Text("\(index + 1)").font(.headline).foregroundStyle(Look.pine).frame(width: 22)
+                        Text(step).font(.subheadline)
+                    }
+                }
+            }
+            Section {
+                Text("The widget shows the same free-space figure as Settings and refreshes about every half hour.")
+                    .font(.footnote).foregroundStyle(Look.mist)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Look.paper.ignoresSafeArea())
+        .navigationTitle("Storage widget")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
