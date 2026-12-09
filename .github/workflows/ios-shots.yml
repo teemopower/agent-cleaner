@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
 jobs:
   shots:
+    permissions:
+      contents: write
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -31,13 +33,16 @@ jobs:
           sleep 20
           for scene in agent review shelves swipe tools; do
             xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene $scene
-            sleep 40
+            sleep 25
             xcrun simctl io "$DEV" screenshot shots/$scene.png
             xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner
             sleep 2
           done
           sips -g pixelWidth -g pixelHeight shots/agent.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots
+      - name: Keep the screens on a side branch
+        run: |
+          mkdir out && cp shots/*.png out/ && cd out
+          git init -q && git checkout -q -b shots
+          git config user.name "Jimmy Kim" && git config user.email jimmykim925@gmail.com
+          git add . && git commit -qm "Raw simulator screens"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
