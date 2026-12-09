@@ -24,6 +24,8 @@ struct VideoDesk: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Make smaller keeps the video and saves space.", systemImage: "arrow.down.right.and.arrow.up.left")
                     Label("Delete removes the video.", systemImage: "trash")
+                    Text("Smaller copies are about half the size, at up to 1080p. iOS asks before the original is removed.")
+                        .font(.caption).foregroundStyle(Look.mist)
                 }
                 .font(.subheadline).foregroundStyle(Look.ink)
                 .slab()

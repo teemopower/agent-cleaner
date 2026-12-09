@@ -31,7 +31,7 @@ enum Workbench {
         }
     }
 
-    /// Re-encodes a video as 1080p HEVC. Returns bytes saved, 0 if not worth it, nil on failure.
+    /// Re-encodes a video as HEVC, at most 1080p and about half the size. Returns bytes saved, 0 if not worth it, nil on failure.
     static func shrink(_ shot: Shot) async -> Int64? {
         guard let asset = Gallery.assets([shot.id]).first else { return nil }
         let ask = PHVideoRequestOptions()
@@ -48,6 +48,8 @@ enum Workbench {
         job.outputURL = out
         job.outputFileType = .mp4
         job.shouldOptimizeForNetworkUse = true
+        // Most iPhone videos are already HEVC, so a plain re-save gains nothing. Aim for half the size.
+        job.fileLengthLimit = max(5_000_000, shot.bytes / 2)
         await job.export()
         guard job.status == .completed else { try? FileManager.default.removeItem(at: out); return nil }
         let size = ((try? FileManager.default.attributesOfItem(atPath: out.path)[.size]) as? NSNumber)?.int64Value ?? 0

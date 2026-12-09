@@ -3,3 +3,4 @@ ios/build.log
 .DS_Store
 build/
 *.jks
+store/upload/
