@@ -12,6 +12,7 @@ struct VideoDesk: View {
     @State private var receipt: String?
     @State private var showCounter = false
     @State private var shrinksLeft = Workbench.shrinksLeft
+    @State private var asking: Shot?
 
     private var clips: [Shot] {
         shelves.flatMap { scout.shots(on: $0) }.sorted { $0.bytes > $1.bytes }
@@ -24,7 +25,7 @@ struct VideoDesk: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Make smaller keeps the video and saves space.", systemImage: "arrow.down.right.and.arrow.up.left")
                     Label("Delete removes the video.", systemImage: "trash")
-                    Text("Smaller copies are about half the size, at up to 1080p. iOS asks before the original is removed.")
+                    Text("The smaller copy takes about half the space. Same length and sound, slightly lower picture quality.")
                         .font(.caption).foregroundStyle(Look.mist)
                 }
                 .font(.subheadline).foregroundStyle(Look.ink)
@@ -49,6 +50,12 @@ struct VideoDesk: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showCounter) { Counter() }
+        .alert("Make this video smaller?", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })) {
+            Button("Make smaller") { if let clip = asking { asking = nil; makeSmaller(clip) } }
+            Button("Cancel", role: .cancel) { asking = nil }
+        } message: {
+            Text("The copy takes about half the space. It keeps the full length and sound, but the picture is slightly less sharp, and 4K videos become 1080p. Your original stays until you agree to remove it.")
+        }
     }
 
     private func card(_ clip: Shot) -> some View {
@@ -70,7 +77,7 @@ struct VideoDesk: View {
                 .frame(maxWidth: .infinity).padding(.vertical, 12)
             } else {
                 HStack(spacing: 10) {
-                    Button { makeSmaller(clip) } label: { Label("Make smaller", systemImage: "arrow.down.right.and.arrow.up.left") }
+                    Button { asking = clip } label: { Label("Make smaller", systemImage: "arrow.down.right.and.arrow.up.left") }
                         .buttonStyle(BigButton())
                     Button { delete(clip) } label: { Label("Delete", systemImage: "trash") }
                         .buttonStyle(BigButton(tint: Look.spark))
