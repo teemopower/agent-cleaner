@@ -187,21 +187,6 @@ final class Scout: ObservableObject {
             if seen % 40 == 0 { progress(Double(seen) / Double(all)) }
         }
 
-        // Bursts: every frame of each burst, with the system's pick kept.
-        var burstBins: [String: [Shot]] = [:]
-        var burstPick: [String: String] = [:]
-        let burstAsk = PHFetchOptions()
-        burstAsk.includeAllBurstAssets = true
-        burstAsk.predicate = NSPredicate(format: "burstIdentifier != nil")
-        PHAsset.fetchAssets(with: .image, options: burstAsk).enumerateObjects { asset, _, _ in
-            guard let tag = asset.burstIdentifier else { return }
-            burstBins[tag, default: []].append(Gallery.shot(asset))
-            if asset.representsBurst { burstPick[tag] = asset.localIdentifier }
-        }
-        let bursts = burstBins.compactMap { tag, shots -> Cluster? in
-            shots.count > 1 ? Cluster(shots: shots, keeper: burstPick[tag] ?? Sorter.keeper(of: shots)) : nil
-        }.sorted { $0.bytes > $1.bytes }
-
         let twins = Sorter.twins(stillPrints)
         let twinIDs = Set(twins.flatMap { $0.shots.map(\.id) })
         let grabIDs = Set(grabs.map(\.id))
@@ -214,7 +199,6 @@ final class Scout: ObservableObject {
         var shelves: [Shelf: [Cluster]] = [:]
         shelves[.twins] = twins
         shelves[.lookalikes] = looks
-        shelves[.bursts] = bursts
         shelves[.clipTwins] = Sorter.clipTwins(clipPrints)
         shelves[.screenGrabs] = loose(grabs)
         shelves[.fuzzy] = loose(soft)

@@ -2,7 +2,7 @@
 
 Name: Agent Cleaner: Storage Cleaner
 Subtitle: Phone Cleaner, Free Up Space
-Keywords: duplicate,photos,similar,delete,cleanup,clean,iphone,video,compress,screenshot,contacts,merge,burst
+Keywords: duplicate,photos,similar,delete,cleanup,clean,iphone,video,compress,screenshot,contacts,merge,blurry
 
 Promotional text:
 One price, once. Your agent finds duplicates, lookalikes and heavy videos, explains every pick and waits for your OK. No subscription.
@@ -19,7 +19,6 @@ THE AGENT'S PLAN
 WHAT IT FINDS
 • Exact duplicates
 • Lookalike photos, with the best one marked Keep
-• Burst shots
 • Lookalike videos
 • Screenshots and screen recordings
 • Blurry photos
