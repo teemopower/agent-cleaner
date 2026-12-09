@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
 jobs:
   check:
+    permissions:
+      contents: write
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -38,3 +40,10 @@ jobs:
         with:
           name: rating-check
           path: out/*
+      - name: Keep the results on a side branch
+        run: |
+          cd out
+          git init -q && git checkout -q -b rating-check
+          git config user.name "Jimmy Kim" && git config user.email jimmykim925@gmail.com
+          git add . && git commit -qm "Rating prompt check"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rating-check
