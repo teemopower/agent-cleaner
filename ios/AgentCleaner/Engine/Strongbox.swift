@@ -77,24 +77,26 @@ enum Strongbox {
         return folder
     }
 
+    /// Items in the order they were added, so nothing already on screen moves when more arrive.
     static func contents() -> [URL] {
-        let found = (try? FileManager.default.contentsOfDirectory(at: room, includingPropertiesForKeys: [.creationDateKey])) ?? []
-        return found.sorted { a, b in
-            let da = (try? a.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            let db = (try? b.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            return da > db
-        }
+        let found = (try? FileManager.default.contentsOfDirectory(at: room, includingPropertiesForKeys: nil)) ?? []
+        return found.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// File names start with the time they were added, which is what keeps the order steady.
+    private static func freshSpot(_ ext: String) -> URL {
+        let stamp = String(format: "%015.0f", Date().timeIntervalSince1970 * 1000)
+        return room.appendingPathComponent(stamp + "-" + UUID().uuidString.prefix(8)).appendingPathExtension(ext)
     }
 
     static func put(_ data: Data, kind ext: String) -> Bool {
-        let spot = room.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        let spot = freshSpot(ext)
         do { try data.write(to: spot, options: [.atomic, .completeFileProtection]); return true } catch { return false }
     }
 
     /// Moves a file that is already on disk into the vault without loading it into memory.
     static func adopt(_ file: URL) -> Bool {
-        let ext = file.pathExtension.isEmpty ? "mov" : file.pathExtension
-        let spot = room.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        let spot = freshSpot(file.pathExtension.isEmpty ? "mov" : file.pathExtension)
         do {
             try FileManager.default.moveItem(at: file, to: spot)
             try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: spot.path)
