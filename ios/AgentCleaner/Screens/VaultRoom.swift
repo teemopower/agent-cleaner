@@ -233,40 +233,43 @@ struct VaultViewer: View {
     @State private var player: AVPlayer?
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            if Strongbox.isClip(file) {
-                VideoPlayer(player: player)
-                    .onAppear {
-                        // Play sound even when the ring switch is set to silent, like the Photos app does.
-                        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-                        try? AVAudioSession.sharedInstance().setActive(true)
-                        if player == nil { player = AVPlayer(url: file) }
-                    }
-                    .onDisappear {
-                        player?.pause()
-                        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-                    }
-            } else if let image = UIImage(contentsOfFile: file.path) {
-                Image(uiImage: image).resizable().scaledToFit()
-            }
-            VStack {
-                HStack {
-                    Button { dismiss() } label: { chip("xmark") }
-                    Spacer()
-                    Button {
-                        Task { note = await Strongbox.giveBack(file) ? "Copied back to Photos" : "Could not copy to Photos" }
-                    } label: { chip("square.and.arrow.down") }
-                    Button { Strongbox.discard(file); changed(); dismiss() } label: { chip("trash") }
-                }
+        // The buttons get their own row above the picture, so the video player's own controls never sit under them.
+        VStack(spacing: 0) {
+            HStack {
+                Button { dismiss() } label: { chip("xmark") }
                 Spacer()
+                Button {
+                    Task { note = await Strongbox.giveBack(file) ? "Copied back to Photos" : "Could not copy to Photos" }
+                } label: { chip("square.and.arrow.down") }
+                Button { Strongbox.discard(file); changed(); dismiss() } label: { chip("trash") }
+            }
+            .padding(.horizontal, 18).padding(.vertical, 10)
+            ZStack {
+                if Strongbox.isClip(file) {
+                    VideoPlayer(player: player)
+                        .onAppear {
+                            // Play sound even when the ring switch is set to silent, like the Photos app does.
+                            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+                            try? AVAudioSession.sharedInstance().setActive(true)
+                            if player == nil { player = AVPlayer(url: file) }
+                        }
+                        .onDisappear {
+                            player?.pause()
+                            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                        }
+                } else if let image = UIImage(contentsOfFile: file.path) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .top) {
                 if let note {
                     Text(note).font(.footnote.weight(.semibold)).foregroundStyle(.white)
-                        .padding(.horizontal, 14).padding(.vertical, 8).background(.black.opacity(0.6), in: Capsule())
+                        .padding(.horizontal, 14).padding(.vertical, 8).background(.black.opacity(0.7), in: Capsule()).padding(.top, 8)
                 }
             }
-            .padding(18)
         }
+        .background(Color.black.ignoresSafeArea())
     }
 
     private func chip(_ symbol: String) -> some View {
