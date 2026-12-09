@@ -186,12 +186,23 @@ struct VaultViewer: View {
     var changed: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var note: String?
+    @State private var player: AVPlayer?
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if Strongbox.isClip(file) {
-                VideoPlayer(player: AVPlayer(url: file))
+                VideoPlayer(player: player)
+                    .onAppear {
+                        // Play sound even when the ring switch is set to silent, like the Photos app does.
+                        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+                        try? AVAudioSession.sharedInstance().setActive(true)
+                        if player == nil { player = AVPlayer(url: file) }
+                    }
+                    .onDisappear {
+                        player?.pause()
+                        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+                    }
             } else if let image = UIImage(contentsOfFile: file.path) {
                 Image(uiImage: image).resizable().scaledToFit()
             }
