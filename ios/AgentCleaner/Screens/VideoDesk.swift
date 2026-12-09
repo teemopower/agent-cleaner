@@ -12,7 +12,6 @@ struct VideoDesk: View {
     @State private var receipt: String?
     @State private var showCounter = false
     @State private var shrinksLeft = Workbench.shrinksLeft
-    @State private var asking: Shot?
 
     private var clips: [Shot] {
         shelves.flatMap { scout.shots(on: $0) }.sorted { $0.bytes > $1.bytes }
@@ -25,7 +24,7 @@ struct VideoDesk: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Make smaller keeps the video and saves space.", systemImage: "arrow.down.right.and.arrow.up.left")
                     Label("Delete removes the video.", systemImage: "trash")
-                    Text("Smaller copies take about half the space and look slightly less sharp.")
+                    Text("Smaller copies are about half the size and look slightly less sharp. 4K becomes 1080p. 1080p stays 1080p.")
                         .font(.caption).foregroundStyle(Look.mist)
                 }
                 .font(.subheadline).foregroundStyle(Look.ink)
@@ -50,12 +49,6 @@ struct VideoDesk: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showCounter) { Counter() }
-        .alert("Make this video smaller?", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })) {
-            Button("Make smaller") { if let clip = asking { asking = nil; makeSmaller(clip) } }
-            Button("Cancel", role: .cancel) { asking = nil }
-        } message: {
-            Text("Takes about half the space and looks slightly less sharp. 4K becomes 1080p. 1080p stays 1080p.")
-        }
     }
 
     private func card(_ clip: Shot) -> some View {
@@ -77,7 +70,7 @@ struct VideoDesk: View {
                 .frame(maxWidth: .infinity).padding(.vertical, 12)
             } else {
                 HStack(spacing: 10) {
-                    Button { asking = clip } label: { Label("Make smaller", systemImage: "arrow.down.right.and.arrow.up.left") }
+                    Button { makeSmaller(clip) } label: { Label("Make smaller", systemImage: "arrow.down.right.and.arrow.up.left") }
                         .buttonStyle(BigButton())
                     Button { delete(clip) } label: { Label("Delete", systemImage: "trash") }
                         .buttonStyle(BigButton(tint: Look.spark))
