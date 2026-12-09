@@ -43,10 +43,10 @@ android {
 
     buildTypes {
         release {
-            // Replace with this app's own AdMob IDs once the Android app is created in AdMob.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-            buildConfigField("String", "BANNER_UNIT", "\"ca-app-pub-3940256099942544/9214589741\"")
-            buildConfigField("String", "REWARD_UNIT", "\"ca-app-pub-3940256099942544/5224354917\"")
+            // Real AdMob IDs (account pub-7766668093195649, app "Agent Cleaner: Storage Cleaner" Android).
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-7766668093195649~3665874573"
+            buildConfigField("String", "BANNER_UNIT", "\"ca-app-pub-7766668093195649/8220022241\"")
+            buildConfigField("String", "REWARD_UNIT", "\"ca-app-pub-7766668093195649/1723730803\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
