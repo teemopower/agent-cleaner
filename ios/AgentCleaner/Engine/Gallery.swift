@@ -42,7 +42,7 @@ enum Gallery {
         ask.resizeMode = .fast
         ask.isNetworkAccessAllowed = false
         var found: CGImage?
-        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 256, height: 256),
+        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 512, height: 512),
                                               contentMode: .aspectFill, options: ask) { image, _ in
             found = image?.cgImage
         }

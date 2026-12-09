@@ -29,25 +29,46 @@ enum Pixels {
         return bits
     }
 
-    private static func edgeEnergy(_ g: [UInt8], side: Int) -> Double {
-        var sum = 0.0, sumSquares = 0.0, n = 0.0
+    /// Value below which `fraction` of the counts in a histogram fall, as a bin position.
+    private static func percentile(_ hist: [Int], total: Int, _ fraction: Double) -> Double {
+        let target = Double(total) * fraction
+        var running = 0.0
+        for (i, c) in hist.enumerated() {
+            running += Double(c)
+            if running >= target { return Double(i) }
+        }
+        return Double(hist.count - 1)
+    }
+
+    /// Steepness of the sharpest edges (99.5th percentile of the gradient), in grey levels per pixel.
+    private static func peakEdge(_ g: [UInt8], side: Int) -> Double {
+        var hist = [Int](repeating: 0, count: 1024)
+        var total = 0
         for y in 1..<(side - 1) {
             for x in 1..<(side - 1) {
                 let i = y * side + x
-                let v = Double(Int(g[i - 1]) + Int(g[i + 1]) + Int(g[i - side]) + Int(g[i + side]) - 4 * Int(g[i]))
-                sum += v; sumSquares += v * v; n += 1
+                let gx = (Int(g[i - side + 1]) + 2 * Int(g[i + 1]) + Int(g[i + side + 1]))
+                       - (Int(g[i - side - 1]) + 2 * Int(g[i - 1]) + Int(g[i + side - 1]))
+                let gy = (Int(g[i + side - 1]) + 2 * Int(g[i + side]) + Int(g[i + side + 1]))
+                       - (Int(g[i - side - 1]) + 2 * Int(g[i - side]) + Int(g[i - side + 1]))
+                let mag = Double(gx * gx + gy * gy).squareRoot() / 8 * 2   // two bins per grey level
+                hist[min(1023, Int(mag))] += 1
+                total += 1
             }
         }
-        let mean = sum / n
-        return sumSquares / n - mean * mean
+        return percentile(hist, total: total, 0.995) / 2
     }
 
-    /// How much fine detail the picture keeps compared with its coarser shape.
-    /// Sharp photos score about 0.35 or more, clearly blurred ones about 0.2 or less,
-    /// whatever the scene. Nearly flat pictures (a wall, the sky, a dark room) return nil.
+    /// How steep the sharpest edges stay when the picture is looked at twice as large.
+    /// Sharp photos score about 0.67 or more, clearly blurred ones about 0.6 or less,
+    /// whatever the scene or sensor noise. Nearly flat pictures (a wall, the sky, a dark room) return nil.
     static func crispness(of image: CGImage) -> Double? {
-        let fine = 192, coarse = 96
+        let fine = 512, coarse = 256
         guard let g = gray(image, width: fine, height: fine, quality: .high) else { return nil }
+        var tones = [Int](repeating: 0, count: 256)
+        for v in g { tones[Int(v)] += 1 }
+        let spread = percentile(tones, total: g.count, 0.95) - percentile(tones, total: g.count, 0.05)
+        if spread < 20 { return nil }
         var half = [UInt8](repeating: 0, count: coarse * coarse)
         for y in 0..<coarse {
             for x in 0..<coarse {
@@ -56,9 +77,8 @@ enum Pixels {
                 half[y * coarse + x] = UInt8((a + b) / 4)
             }
         }
-        let fineEnergy = edgeEnergy(g, side: fine)
-        let coarseEnergy = edgeEnergy(half, side: coarse)
-        if fineEnergy < 3 || coarseEnergy < 0.5 { return nil }
-        return fineEnergy / coarseEnergy
+        let coarsePeak = peakEdge(half, side: coarse)
+        if coarsePeak < 1 { return nil }
+        return peakEdge(g, side: fine) / coarsePeak
     }
 }
