@@ -28,7 +28,7 @@ WHAT IT FINDS
 
 MORE WAYS TO SAVE SPACE
 • Swipe through recent photos: left to delete, right to keep
-• Shrink big videos to 1080p in a smaller format
+• Make big videos smaller, or delete them, from one screen
 • Re-save old JPEG photos as lighter HEIC files
 • Convert Live Photos to stills
 • Merge duplicate contacts
