@@ -49,7 +49,7 @@ enum Shelf: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .twins: return "These are byte-for-byte copies. I keep one of each and delete the rest."
         case .lookalikes: return "Shots taken seconds apart. I keep the sharpest, favorite or edited one."
-        case .bursts: return "Holding the shutter saves a whole burst. I keep the frame iOS picked as the best."
+        case .bursts: return "A burst is a rapid series of photos, taken by sliding the shutter button to the left. I keep the best frame and mark the rest."
         case .clipTwins: return "Same clip saved more than once. I keep the best copy."
         case .screenGrabs: return "Screenshots pile up fast. Have a quick look and delete the stale ones."
         case .fuzzy: return "These came out soft or shaky. Check them before they go."
