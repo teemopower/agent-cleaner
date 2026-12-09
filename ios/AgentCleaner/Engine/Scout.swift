@@ -36,7 +36,24 @@ final class Scout: ObservableObject {
         await sweep()
     }
 
+    /// When the last full sweep finished.
+    private var lastSweep: Date?
+    private var sweeping = false
+
+    /// Called when the app comes back to the front: scans again if the library changed
+    /// (a different number of photos and videos) or the last scan is a few minutes old.
+    func sweepIfStale() async {
+        guard stage == .ready, !refreshing, !sweeping else { return }
+        let now = Gallery.libraryCount()
+        let old = lastSweep.map { Date().timeIntervalSince($0) > 300 } ?? true
+        if now != libraryCount || old { await sweep() }
+    }
+
     func sweep() async {
+        guard !sweeping else { return }
+        sweeping = true
+        defer { sweeping = false }
+        let before = found, hadMarks = marked
         progress = 0
         if stage == .ready { refreshing = true } else { stage = .sweeping(0) }
         let result = await Task.detached(priority: .userInitiated) { [weak self] in
@@ -51,9 +68,23 @@ final class Scout: ObservableObject {
         found = result.shelves
         libraryCount = result.count
         remark()
+        keepChoices(before: before, marks: hadMarks)
         stage = .ready
         refreshing = false
+        lastSweep = Date()
         Ledger.save(result)
+    }
+
+    /// A re-scan keeps what the person already ticked or unticked, for photos still on a shelf.
+    private func keepChoices(before: [Shelf: [Cluster]], marks: [Shelf: Set<String>]) {
+        for shelf in Shelf.allCases {
+            let known = Set((before[shelf] ?? []).flatMap { $0.shots.map(\.id) })
+            guard !known.isEmpty else { continue }
+            let nowOn = Set(shots(on: shelf).map(\.id))
+            let fresh = (marked[shelf] ?? []).subtracting(known)          // newly found, by house rules
+            let kept = (marks[shelf] ?? []).intersection(nowOn)           // earlier choices that still apply
+            marked[shelf] = kept.union(fresh)
+        }
     }
 
     /// Re-applies the house rules to decide what is pre-marked.

@@ -21,6 +21,7 @@ struct AgentCleanerApp: App {
 
 struct Floor: View {
     @EnvironmentObject private var scout: Scout
+    @Environment(\.scenePhase) private var phase
     @State private var tab = Stage.scene ?? "agent"
 
     var body: some View {
@@ -31,6 +32,9 @@ struct Floor: View {
             Toolbox().tabItem { Label("Tools", systemImage: "wrench.and.screwdriver") }.tag("tools")
         }
         .task { if scout.stage == .idle { await scout.begin() } }
+        .onChange(of: phase) { _, now in
+            if now == .active { Task { await scout.sweepIfStale() } }
+        }
     }
 }
 

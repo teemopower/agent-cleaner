@@ -84,3 +84,14 @@ struct WorkingStrip: View {
         }
     }
 }
+
+
+/// Toolbar button that scans the library again.
+struct ScanAgainButton: View {
+    @EnvironmentObject private var scout: Scout
+    var body: some View {
+        Button { Task { await scout.sweep() } } label: { Image(systemName: "arrow.clockwise") }
+            .disabled(scout.busy)
+            .accessibilityLabel("Scan again")
+    }
+}

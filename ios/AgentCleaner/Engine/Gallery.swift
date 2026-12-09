@@ -34,6 +34,11 @@ enum Gallery {
              isClip: asset.mediaType == .video)
     }
 
+    /// Number of photos plus videos, a cheap way to notice that the library changed.
+    static func libraryCount() -> Int {
+        PHAsset.fetchAssets(with: .image, options: nil).count + PHAsset.fetchAssets(with: .video, options: nil).count
+    }
+
     /// A larger look at one photo, used only to judge sharpness.
     static func closeUp(_ asset: PHAsset) -> CGImage? {
         let ask = PHImageRequestOptions()

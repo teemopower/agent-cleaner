@@ -42,6 +42,7 @@ struct Briefing: View {
             .background(Look.paper.ignoresSafeArea())
             .navigationTitle("Agent Cleaner")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) { ScanAgainButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Image(systemName: "slider.horizontal.3") }
                 }

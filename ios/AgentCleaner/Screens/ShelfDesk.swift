@@ -181,6 +181,8 @@ struct Shelves: View {
             }
             .background(Look.paper.ignoresSafeArea())
             .navigationTitle("Shelves")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { ScanAgainButton() } }
+            .refreshable { await scout.sweep() }
         }
     }
 
