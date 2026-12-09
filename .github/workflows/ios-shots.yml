@@ -13,28 +13,19 @@ jobs:
         run: |
           python3 -m venv .venv && .venv/bin/pip -q install pillow
           .venv/bin/python store/shots/make_media.py media
-      - name: Build for the simulator
-        working-directory: ios
-        run: |
-          brew install xcodegen && xcodegen generate
-          xcodebuild build -project AgentCleaner.xcodeproj -scheme AgentCleaner -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || (tail -40 build.log; exit 1)
       - name: Capture screens
         run: |
           set -x
           DEV=$(xcrun simctl list devices available | grep -m1 "iPhone 17 Pro (" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
-          APP=$(find ios/dd/Build/Products -name "AgentCleaner.app" -maxdepth 3 | head -1)
-          xcrun simctl install "$DEV" "$APP"
-          for svc in all photos photos-add; do xcrun simctl privacy "$DEV" grant $svc com.adaptationapps.agentcleaner || true; done
           xcrun simctl addmedia "$DEV" media/*.jpg
           xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          brew install xcodegen && (cd ios && xcodegen generate)
+          (cd ios && xcodebuild test -project AgentCleaner.xcodeproj -scheme AgentCleaner -destination "id=$DEV" \
+            -derivedDataPath dd -only-testing:AgentCleanerUITests CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO > test.log 2>&1 \
+            || (grep -E "error|failed|Fail" test.log | head -30; tail -15 test.log; exit 1))
+          grep -E "Test Case|Executed" ios/test.log | tail -4
           mkdir -p shots
-          sleep 15
-          xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene agent; sleep 8
-          xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner
-          for svc in all photos photos-add; do xcrun simctl privacy "$DEV" grant $svc com.adaptationapps.agentcleaner || true; done
-          sleep 3
           for scene in agent review shelves swipe tools; do
             xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene $scene
             sleep 25
@@ -42,7 +33,6 @@ jobs:
             xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner
             sleep 2
           done
-          sips -g pixelWidth -g pixelHeight shots/agent.png
       - name: Keep the screens on a side branch
         run: |
           mkdir out && cp shots/*.png out/ && cd out

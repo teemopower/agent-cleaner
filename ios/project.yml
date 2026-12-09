@@ -56,10 +56,25 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  AgentCleanerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: AgentCleaner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.adaptationapps.agentcleaner.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: AgentCleaner
 schemes:
   AgentCleaner:
     build:
       targets:
         AgentCleaner: all
+    test:
+      targets:
+        - AgentCleanerUITests
     archive:
       config: Release
