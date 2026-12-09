@@ -91,6 +91,19 @@ enum Strongbox {
         do { try data.write(to: spot, options: [.atomic, .completeFileProtection]); return true } catch { return false }
     }
 
+    /// Moves a file that is already on disk into the vault without loading it into memory.
+    static func adopt(_ file: URL) -> Bool {
+        let ext = file.pathExtension.isEmpty ? "mov" : file.pathExtension
+        let spot = room.appendingPathComponent(UUID().uuidString).appendingPathExtension(ext)
+        do {
+            try FileManager.default.moveItem(at: file, to: spot)
+            try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: spot.path)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     static func discard(_ file: URL) { try? FileManager.default.removeItem(at: file) }
 
     static func isClip(_ file: URL) -> Bool {

@@ -1,6 +1,8 @@
 import AVKit
+import CoreTransferable
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Entry to the vault: set a PIN the first time, enter it afterwards.
 struct VaultDoor: View {
@@ -100,6 +102,8 @@ struct VaultRoom: View {
     @State private var files: [URL] = Strongbox.contents()
     @State private var picks: [PhotosPickerItem] = []
     @State private var moving = false
+    @State private var movedSoFar = 0
+    @State private var movingTotal = 0
     @State private var showing: VaultFile?
     @AppStorage("vault.removeAfter") private var removeAfter = false
     @State private var faceOn = Strongbox.faceAllowed
@@ -108,11 +112,26 @@ struct VaultRoom: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 PhotosPicker(selection: $picks, maxSelectionCount: 30, matching: .any(of: [.images, .videos]), photoLibrary: .shared()) {
-                    Label(moving ? "Moving in…" : "Add photos or videos", systemImage: "plus.circle.fill")
+                    Label("Add photos or videos", systemImage: "plus.circle.fill")
                         .font(.system(.headline, design: .rounded)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity).padding(.vertical, 16).background(Look.pine, in: Capsule())
+                        .frame(maxWidth: .infinity).padding(.vertical, 16)
+                        .background(moving ? Look.mist : Look.pine, in: Capsule())
                 }
                 .disabled(moving)
+                if moving {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 10) {
+                            ProgressView()
+                            Text("Moving \(min(movedSoFar + 1, movingTotal)) of \(movingTotal) into the vault")
+                                .font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Look.ink)
+                        }
+                        ProgressView(value: Double(movedSoFar), total: Double(max(movingTotal, 1))).tint(Look.pine)
+                        Text(removeAfter ? "Videos can take a while. Keep the app open. When it finishes, iOS will ask before removing the originals from Photos."
+                                         : "Videos can take a while. Keep the app open.")
+                            .font(.caption).foregroundStyle(Look.mist)
+                    }
+                    .slab()
+                }
                 Toggle("Remove from Photos after adding", isOn: $removeAfter).font(.subheadline)
                 if Strongbox.faceAvailable {
                     Toggle("Open with Face ID", isOn: $faceOn).font(.subheadline)
@@ -124,9 +143,11 @@ struct VaultRoom: View {
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
                     ForEach(files, id: \.self) { file in
-                        VaultThumb(file: file)
+                        Color.clear
                             .aspectRatio(1, contentMode: .fit)
+                            .overlay { VaultThumb(file: file) }
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .contentShape(Rectangle())
                             .overlay(alignment: .bottomTrailing) {
                                 if Strongbox.isClip(file) {
                                     Image(systemName: "play.circle.fill").foregroundStyle(.white).shadow(radius: 2).padding(6)
@@ -149,15 +170,38 @@ struct VaultRoom: View {
 
     private func bringIn(_ chosen: [PhotosPickerItem]) async {
         moving = true
+        movedSoFar = 0
+        movingTotal = chosen.count
         defer { moving = false; picks = [] }
         var stored: [String] = []
         for item in chosen {
-            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
-            let ext = item.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
-            if Strongbox.put(data, kind: ext), let id = item.itemIdentifier { stored.append(id) }
+            var kept = false
+            if item.supportedContentTypes.contains(where: { $0.conforms(to: .movie) }) {
+                // Videos are copied file to file so a long clip never has to fit in memory.
+                if let clip = try? await item.loadTransferable(type: IncomingClip.self) { kept = Strongbox.adopt(clip.url) }
+            } else if let data = try? await item.loadTransferable(type: Data.self) {
+                kept = Strongbox.put(data, kind: item.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg")
+            }
+            if kept, let id = item.itemIdentifier { stored.append(id) }
+            movedSoFar += 1
+            files = Strongbox.contents()
         }
-        files = Strongbox.contents()
         if removeAfter, !stored.isEmpty, await Gallery.bin(stored) { scout.forget(Set(stored)) }
+    }
+}
+
+/// A picked video, received as a file on disk.
+struct IncomingClip: Transferable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { received in
+            let spot = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString)
+                .appendingPathExtension(received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension)
+            try FileManager.default.copyItem(at: received.file, to: spot)
+            return IncomingClip(url: spot)
+        }
     }
 }
 
