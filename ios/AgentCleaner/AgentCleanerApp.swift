@@ -9,7 +9,7 @@ struct AgentCleanerApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if welcomed { Floor() } else { Welcome { welcomed = true } }
+                if Stage.scene == "review" { ReviewOnly() } else if welcomed || Stage.scene != nil { Floor() } else { Welcome { welcomed = true } }
             }
             .environmentObject(scout)
             .environmentObject(till)
@@ -21,14 +21,34 @@ struct AgentCleanerApp: App {
 
 struct Floor: View {
     @EnvironmentObject private var scout: Scout
+    @State private var tab = Stage.scene ?? "agent"
 
     var body: some View {
-        TabView {
-            Briefing().tabItem { Label("Agent", systemImage: "sparkle.magnifyingglass") }
-            Shelves().tabItem { Label("Shelves", systemImage: "square.grid.2x2") }
-            SwipeDeck().tabItem { Label("Swipe", systemImage: "hand.draw") }
-            Toolbox().tabItem { Label("Tools", systemImage: "wrench.and.screwdriver") }
+        TabView(selection: $tab) {
+            Briefing().tabItem { Label("Agent", systemImage: "sparkle.magnifyingglass") }.tag("agent")
+            Shelves().tabItem { Label("Shelves", systemImage: "square.grid.2x2") }.tag("shelves")
+            SwipeDeck().tabItem { Label("Swipe", systemImage: "hand.draw") }.tag("swipe")
+            Toolbox().tabItem { Label("Tools", systemImage: "wrench.and.screwdriver") }.tag("tools")
         }
         .task { if scout.stage == .idle { await scout.begin() } }
+    }
+}
+
+/// Lets a development build open straight to one screen. Always nil in the App Store build.
+enum Stage {
+    static var scene: String? {
+        #if DEBUG
+        let words = ProcessInfo.processInfo.arguments
+        if let at = words.firstIndex(of: "-scene"), at + 1 < words.count { return words[at + 1] }
+        #endif
+        return nil
+    }
+}
+
+struct ReviewOnly: View {
+    @EnvironmentObject private var scout: Scout
+    var body: some View {
+        NavigationStack { ShelfDesk(shelf: .lookalikes) }
+            .task { if scout.stage == .idle { await scout.begin() } }
     }
 }
