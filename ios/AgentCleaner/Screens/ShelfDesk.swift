@@ -26,6 +26,21 @@ struct ShelfDesk: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Look.pine)
                 }
                 WorkingStrip()
+                if (shelf == .heavyClips || shelf == .screenRecordings) && !sets.isEmpty {
+                    NavigationLink { ShrinkBench() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "arrow.down.right.and.arrow.up.left").font(.headline).foregroundStyle(Look.pine)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Shrink instead of deleting").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Look.ink)
+                                Text("Keep the video, at 1080p in a smaller file").font(.caption).foregroundStyle(Look.mist)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Look.mist)
+                        }
+                        .slab()
+                    }
+                    .buttonStyle(.plain)
+                }
                 if sets.isEmpty && scout.busy {
                     VStack(spacing: 10) {
                         AgentFace(size: 54)

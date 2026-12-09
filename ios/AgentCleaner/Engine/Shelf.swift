@@ -53,8 +53,8 @@ enum Shelf: String, CaseIterable, Identifiable, Codable {
         case .clipTwins: return "Same clip saved more than once. I keep the best copy."
         case .screenGrabs: return "Screenshots pile up fast. Have a quick look and bin the stale ones."
         case .fuzzy: return "These came out soft or shaky. Check them before they go."
-        case .heavyClips: return "Each of these is over 100 MB. Shrink them or let them go."
-        case .screenRecordings: return "Screen recordings are big and rarely needed twice."
+        case .heavyClips: return "Each of these is over 100 MB. Deleting here removes the video. To keep it at a smaller size, shrink it."
+        case .screenRecordings: return "Screen recordings are big and rarely needed twice. Deleting here removes them, or shrink the ones you want to keep."
         case .livePhotos: return "Turning a Live Photo into a still keeps the picture and drops the hidden video."
         }
     }
