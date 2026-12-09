@@ -25,7 +25,7 @@ struct VideoDesk: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Make smaller keeps the video and saves space.", systemImage: "arrow.down.right.and.arrow.up.left")
                     Label("Delete removes the video.", systemImage: "trash")
-                    Text("The smaller copy takes about half the space. Same length and sound, slightly lower picture quality.")
+                    Text("Smaller copies take about half the space and look slightly less sharp.")
                         .font(.caption).foregroundStyle(Look.mist)
                 }
                 .font(.subheadline).foregroundStyle(Look.ink)
@@ -54,7 +54,7 @@ struct VideoDesk: View {
             Button("Make smaller") { if let clip = asking { asking = nil; makeSmaller(clip) } }
             Button("Cancel", role: .cancel) { asking = nil }
         } message: {
-            Text("The copy takes about half the space. It keeps the full length and sound, but the picture is slightly less sharp, and 4K videos become 1080p. Your original stays until you agree to remove it.")
+            Text("Takes about half the space and looks slightly less sharp. 4K becomes 1080p. 1080p stays 1080p.")
         }
     }
 
