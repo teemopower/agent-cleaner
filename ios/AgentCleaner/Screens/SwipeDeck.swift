@@ -47,7 +47,7 @@ struct SwipeDeck: View {
                     Spacer()
                 }
                 Spacer(minLength: 0)
-                Button(pile.isEmpty ? "Swipe left to bin, right to keep" : "Bin \(pile.count) · \(pileWeight.asSize)") {
+                Button(pile.isEmpty ? "Swipe left to delete, right to keep" : "Delete \(pile.count) · \(pileWeight.asSize)") {
                     if till.unlocked || pileWeight <= Allowance.left { Task { await empty() } } else { showCounter = true }
                 }
                 .buttonStyle(BigButton(tint: pile.isEmpty ? Look.mist : Look.spark))
@@ -69,7 +69,7 @@ struct SwipeDeck: View {
     }
 
     @ViewBuilder private var verdict: some View {
-        if pull.width < -40 { stamp("BIN", Look.spark) } else if pull.width > 40 { stamp("KEEP", Look.pine) }
+        if pull.width < -40 { stamp("DELETE", Look.spark) } else if pull.width > 40 { stamp("KEEP", Look.pine) }
     }
 
     private func stamp(_ word: String, _ color: Color) -> some View {

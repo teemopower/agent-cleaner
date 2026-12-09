@@ -27,7 +27,7 @@ WHAT IT FINDS
 • Live Photos you can turn into stills
 
 MORE WAYS TO SAVE SPACE
-• Swipe through recent photos: left to bin, right to keep
+• Swipe through recent photos: left to delete, right to keep
 • Shrink big videos to 1080p in a smaller format
 • Re-save old JPEG photos as lighter HEIC files
 • Convert Live Photos to stills

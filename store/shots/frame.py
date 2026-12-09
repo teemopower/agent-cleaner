@@ -11,7 +11,7 @@ CARDS = [
     ("agent", "YOUR AGENT", "A cleanup plan\nyou approve"),
     ("review", "LOOKALIKES", "It keeps\nthe best shot"),
     ("shelves", "SHELVES", "Every kind of\nclutter, sorted"),
-    ("swipe", "SWIPE", "Left to bin,\nright to keep"),
+    ("swipe", "SWIPE", "Left to delete,\nright to keep"),
     ("tools", "TOOLS", "Shrink, merge\nand lock away"),
 ]
 for i, (name, tag, line) in enumerate(CARDS, 1):

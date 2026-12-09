@@ -7,7 +7,7 @@ struct Toolbox: View {
             List {
                 Section("Shrink without losing the moment") {
                     NavigationLink { LiveBench() } label: { row("livephoto", "Live Photo to still", "Keep the picture, drop the hidden video") }
-                    NavigationLink { ShrinkBench() } label: { row("arrow.down.right.and.arrow.up.left", "Shrink videos", "Re-save big clips at 1080p in a smaller format") }
+                    NavigationLink { VideoDesk(shelves: [.heavyClips, .screenRecordings], title: "Shrink videos") } label: { row("arrow.down.right.and.arrow.up.left", "Shrink videos", "Make big videos smaller, or delete them") }
                     NavigationLink { LightenBench() } label: { row("photo.badge.arrow.down", "Lighter photos", "Re-save old JPEG photos as smaller HEIC files") }
                 }
                 Section("Tidy up") {
@@ -93,66 +93,6 @@ struct LiveBench: View {
         scout.forget(Set(made))
         chosen.removeAll()
         receipt = "\(made.count) converted. Originals are in Recently Deleted."
-    }
-}
-
-struct ShrinkBench: View {
-    @EnvironmentObject private var scout: Scout
-    @EnvironmentObject private var till: Till
-    @State private var busyID: String?
-    @State private var notes: [String: String] = [:]
-    @State private var showCounter = false
-    @State private var left = Workbench.shrinksLeft
-
-    private var clips: [Shot] {
-        (scout.shots(on: .heavyClips) + scout.shots(on: .screenRecordings)).sorted { $0.bytes > $1.bytes }
-    }
-
-    var body: some View {
-        List {
-            Section {
-                Text("A smaller copy is saved next to the original. Check it, then bin the original from Heavy videos.")
-                    .font(.subheadline).foregroundStyle(Look.mist)
-                if !till.unlocked { Text("Free shrinks left this month: \(left)").font(.footnote.weight(.semibold)) }
-            }
-            ForEach(clips) { clip in
-                HStack(spacing: 12) {
-                    Thumb(id: clip.id).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(clip.bytes.asSize).font(.headline)
-                        Text(notes[clip.id] ?? "\(Int(clip.seconds)) seconds").font(.caption).foregroundStyle(Look.mist)
-                    }
-                    Spacer()
-                    if busyID == clip.id { ProgressView() } else {
-                        Button("Shrink") { start(clip) }.buttonStyle(.borderedProminent).disabled(busyID != nil)
-                    }
-                }
-            }
-            if clips.isEmpty { Text("No videos over 100 MB were found.").foregroundStyle(Look.mist) }
-        }
-        .scrollContentBackground(.hidden)
-        .background(Look.paper.ignoresSafeArea())
-        .navigationTitle("Shrink videos")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showCounter) { Counter() }
-    }
-
-    private func start(_ clip: Shot) {
-        guard till.unlocked || left > 0 else { showCounter = true; return }
-        busyID = clip.id
-        Task {
-            let saved = await Workbench.shrink(clip)
-            busyID = nil
-            switch saved {
-            case .some(let n) where n > 0:
-                notes[clip.id] = "Smaller copy saved. \(n.asSize) lighter."
-                if !till.unlocked { Workbench.countShrink(); left = Workbench.shrinksLeft }
-            case .some:
-                notes[clip.id] = "Already compact. Nothing to gain."
-            case .none:
-                notes[clip.id] = "Could not shrink this one."
-            }
-        }
     }
 }
 

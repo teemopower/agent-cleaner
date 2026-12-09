@@ -47,14 +47,14 @@ enum Shelf: String, CaseIterable, Identifiable, Codable {
 
     var agentReason: String {
         switch self {
-        case .twins: return "These are byte-for-byte copies. I keep one of each and bin the rest."
+        case .twins: return "These are byte-for-byte copies. I keep one of each and delete the rest."
         case .lookalikes: return "Shots taken seconds apart. I keep the sharpest, favorite or edited one."
         case .bursts: return "Holding the shutter saves a whole burst. I keep the frame iOS picked as the best."
         case .clipTwins: return "Same clip saved more than once. I keep the best copy."
-        case .screenGrabs: return "Screenshots pile up fast. Have a quick look and bin the stale ones."
+        case .screenGrabs: return "Screenshots pile up fast. Have a quick look and delete the stale ones."
         case .fuzzy: return "These came out soft or shaky. Check them before they go."
-        case .heavyClips: return "Each of these is over 100 MB. Deleting here removes the video. To keep it at a smaller size, shrink it."
-        case .screenRecordings: return "Screen recordings are big and rarely needed twice. Deleting here removes them, or shrink the ones you want to keep."
+        case .heavyClips: return "Each of these is over 100 MB. For each one, make it smaller or delete it."
+        case .screenRecordings: return "Screen recordings are big and rarely needed twice. Make them smaller or delete them."
         case .livePhotos: return "Turning a Live Photo into a still keeps the picture and drops the hidden video."
         }
     }

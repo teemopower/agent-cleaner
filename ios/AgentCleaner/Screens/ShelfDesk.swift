@@ -15,6 +15,14 @@ struct ShelfDesk: View {
     private var fitsFree: Bool { till.unlocked || shelf.alwaysFree || pickedWeight <= Allowance.left }
 
     var body: some View {
+        if shelf == .heavyClips || shelf == .screenRecordings {
+            VideoDesk(shelves: [shelf], title: shelf.title)
+        } else {
+            standard
+        }
+    }
+
+    private var standard: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .top, spacing: 12) {
@@ -26,21 +34,6 @@ struct ShelfDesk: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Look.pine)
                 }
                 WorkingStrip()
-                if (shelf == .heavyClips || shelf == .screenRecordings) && !sets.isEmpty {
-                    NavigationLink { ShrinkBench() } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "arrow.down.right.and.arrow.up.left").font(.headline).foregroundStyle(Look.pine)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Shrink instead of deleting").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Look.ink)
-                                Text("Keep the video, at 1080p in a smaller file").font(.caption).foregroundStyle(Look.mist)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Look.mist)
-                        }
-                        .slab()
-                    }
-                    .buttonStyle(.plain)
-                }
                 if sets.isEmpty && scout.busy {
                     VStack(spacing: 10) {
                         AgentFace(size: 54)
@@ -76,7 +69,7 @@ struct ShelfDesk: View {
         }
         .safeAreaInset(edge: .bottom) { bar }
         .sheet(isPresented: $showCounter) {
-            Counter(freeOffer: Allowance.left > 0 ? "Bin what fits my free \(Allowance.left.asSize)" : nil) {
+            Counter(freeOffer: Allowance.left > 0 ? "Delete what fits my free \(Allowance.left.asSize)" : nil) {
                 Task { await go(limit: Allowance.left) }
             }
         }
@@ -88,7 +81,7 @@ struct ShelfDesk: View {
                 if fitsFree { Task { await go(limit: nil) } } else { showCounter = true }
             } label: {
                 if working { ProgressView().tint(.white) } else {
-                    Text(picked.isEmpty ? "Tap items to mark them" : "Bin \(picked.count) · \(pickedWeight.asSize)")
+                    Text(picked.isEmpty ? "Tap items to mark them" : "Delete \(picked.count) · \(pickedWeight.asSize)")
                 }
             }
             .buttonStyle(BigButton(tint: picked.isEmpty ? Look.mist : Look.spark))
