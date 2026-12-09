@@ -34,7 +34,16 @@ struct Floor: View {
             SwipeDeck().tabItem { Label("Swipe", systemImage: "hand.draw") }.tag("swipe")
             Toolbox().tabItem { Label("Tools", systemImage: "wrench.and.screwdriver") }.tag("tools")
         }
-        .task { if scout.stage == .idle { await scout.begin() } }
+        .task {
+            #if DEBUG
+            // Test switch for the rating-prompt check: pretend a 200 MB cleanup just finished.
+            if ProcessInfo.processInfo.arguments.contains("-fakeCleanup") {
+                try? await Task.sleep(for: .seconds(3))
+                Allowance.recordFreed(200_000_000)
+            }
+            #endif
+            if scout.stage == .idle { await scout.begin() }
+        }
         .onChange(of: phase) { _, now in
             if now == .active { Task { await scout.sweepIfStale() } }
         }

@@ -1,0 +1,40 @@
+name: iOS rating prompt check
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run app with a pretend cleanup and capture the screen
+        run: |
+          set -x
+          DEV=$(xcrun simctl list devices available | grep -m1 "iPhone 17 Pro (" | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl privacy "$DEV" grant photos com.adaptationapps.agentcleaner || true
+          brew install xcodegen && (cd ios && xcodegen generate)
+          (cd ios && xcodebuild build -project AgentCleaner.xcodeproj -scheme AgentCleaner -configuration Debug -destination "id=$DEV" \
+            -derivedDataPath dd CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || (grep -E "error" build.log | head -30; exit 1))
+          APP=$(find ios/dd/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl privacy "$DEV" grant photos com.adaptationapps.agentcleaner || true
+          mkdir -p out
+          xcrun simctl io "$DEV" recordVideo --codec=h264 --force out/rating-prompt.mp4 &
+          REC=$!
+          sleep 3
+          xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene agent -fakeCleanup
+          sleep 12
+          xcrun simctl io "$DEV" screenshot out/rating-prompt.png
+          # Second launch: the prompt must NOT appear again for the same version.
+          xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner; sleep 2
+          xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene agent -fakeCleanup
+          sleep 12
+          xcrun simctl io "$DEV" screenshot out/second-launch.png
+          kill -INT $REC; sleep 4
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rating-check
+          path: out/*
