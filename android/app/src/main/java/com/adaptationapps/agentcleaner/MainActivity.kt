@@ -161,12 +161,12 @@ class MainActivity : ComponentActivity() {
                     val shelf = open
                     Column(Modifier.weight(1f)) {
                         if (shelf != null) {
-                            ShelfScreen(shelf, f, pro, scout.keeper, onBack = { open = null },
+                            ShelfScreen(shelf, f, pro, scout.keeper.left, onBack = { open = null },
                                 onToggle = { scout.toggle(it, shelf) }, onAll = { scout.setAll(it, shelf) }, onDelete = { startDelete(shelf) })
                         } else when (tab) {
                             Tab.Home -> {
                                 tick.let { }
-                                HomeScreen(f, pro, scout.keeper, 0, onReview = { tab = Tab.Shelves }, onScan = { scout.begin() },
+                                HomeScreen(f, pro, scout.keeper.left, scout.keeper.lifetimeFreed, onReview = { tab = Tab.Shelves }, onScan = { scout.begin() },
                                     onWatch = { watch() }, onPro = { paywall = true }, canWatch = Ads.ready,
                                     watchesLeft = Keeper.MAX_WATCHED - scout.keeper.adsWatched)
                             }
@@ -174,7 +174,7 @@ class MainActivity : ComponentActivity() {
                             Tab.Settings -> {
                                 var starred by remember { mutableStateOf(scout.keeper.spareStarred) }
                                 var recent by remember { mutableIntStateOf(scout.keeper.spareRecentDays) }
-                                SettingsScreen(scout.keeper, pro, price, note, Ads.privacyChoicesNeeded(this@MainActivity),
+                                SettingsScreen(pro, price, note, Ads.privacyChoicesNeeded(this@MainActivity),
                                     onStarred = { starred = it; scout.keeper.spareStarred = it; scout.applyRules() },
                                     onRecent = { recent = it; scout.keeper.spareRecentDays = it; scout.applyRules() },
                                     onBuy = { till.buy(this@MainActivity) }, onRestore = { till.restore() },

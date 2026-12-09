@@ -88,7 +88,7 @@ object Gallery {
         } catch (_: Exception) { null }
     }
 
-    /** Asks Android to delete these after the person confirms in the system dialog. */
+    /** Asks Android to move these to its trash after the person confirms; they can be restored for about 30 days. */
     fun deleteRequest(ctx: Context, shots: List<Shot>) =
-        MediaStore.createDeleteRequest(ctx.contentResolver, shots.map { it.uri }).intentSender
+        MediaStore.createTrashRequest(ctx.contentResolver, shots.map { it.uri }, true).intentSender
 }

@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.adaptationapps.agentcleaner.engine.Cluster
 import com.adaptationapps.agentcleaner.engine.Findings
-import com.adaptationapps.agentcleaner.engine.Keeper
 import com.adaptationapps.agentcleaner.engine.Shelf
 import com.adaptationapps.agentcleaner.engine.asSize
 
@@ -92,7 +91,7 @@ fun SweepingScreen(progress: Float) {
 
 @Composable
 fun HomeScreen(
-    f: Findings, pro: Boolean, keeper: Keeper, freedBefore: Long,
+    f: Findings, pro: Boolean, freeLeft: Long, freed: Long,
     onReview: () -> Unit, onScan: () -> Unit, onWatch: () -> Unit, onPro: () -> Unit, canWatch: Boolean, watchesLeft: Int,
 ) {
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -121,7 +120,7 @@ fun HomeScreen(
             Slab {
                 Column {
                     Text("Free deleting left this month", color = Hue.mist, fontSize = 13.sp)
-                    Text(keeper.left.asSize(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Hue.ink)
+                    Text(freeLeft.asSize(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Hue.ink)
                     Text("Duplicates and screenshots are always free to delete.", color = Hue.mist, fontSize = 12.sp)
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -139,7 +138,7 @@ fun HomeScreen(
             Slab {
                 Column {
                     Text("Freed so far", color = Hue.mist, fontSize = 13.sp)
-                    Text((keeper.lifetimeFreed).asSize(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Hue.ink)
+                    Text(freed.asSize(), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Hue.ink)
                 }
             }
         }
@@ -163,7 +162,7 @@ fun ShelvesScreen(f: Findings, onOpen: (Shelf) -> Unit, onScan: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(shelf.label, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Hue.ink)
-                        Text(if (n == 0) (if (f.busy) "Looking…" else "Nothing here") else "$n items · ${f.weight(shelf).asSize()}", color = Hue.mist, fontSize = 13.sp)
+                        Text(if (n == 0) (if (f.busy) "Looking…" else "Nothing here") else "$n ${if (n == 1) "item" else "items"} · ${f.weight(shelf).asSize()}", color = Hue.mist, fontSize = 13.sp)
                     }
                     if (shelf.alwaysFree) Pill("Free", Hue.pine)
                     Icon(Icons.Filled.ChevronRight, null, tint = Hue.mist)
@@ -175,7 +174,7 @@ fun ShelvesScreen(f: Findings, onOpen: (Shelf) -> Unit, onScan: () -> Unit) {
 
 @Composable
 fun ShelfScreen(
-    shelf: Shelf, f: Findings, pro: Boolean, keeper: Keeper,
+    shelf: Shelf, f: Findings, pro: Boolean, freeLeft: Long,
     onBack: () -> Unit, onToggle: (Long) -> Unit, onAll: (Boolean) -> Unit, onDelete: () -> Unit,
 ) {
     val clusters: List<Cluster> = f.shelves[shelf].orEmpty()
@@ -199,7 +198,7 @@ fun ShelfScreen(
             ) {
                 for (c in clusters) {
                     if (shelf.inSets) item(span = { GridItemSpan(3) }) {
-                        Text("${c.shots.size} copies · ${c.bytes.asSize()}", color = Hue.mist, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
+                        Text("${c.shots.size} ${if (shelf == Shelf.Twins) "copies" else "similar"} · ${c.bytes.asSize()}", color = Hue.mist, fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp, start = 4.dp))
                     }
                     items(c.shots, key = { it.id }) { s ->
                         val on = s.id in f.marked[shelf].orEmpty()
@@ -223,7 +222,7 @@ fun ShelfScreen(
         }
         HorizontalDivider(color = Hue.line)
         Column(Modifier.background(Hue.card).padding(16.dp)) {
-            if (!pro && !shelf.alwaysFree) Text("Free deleting left this month: ${keeper.left.asSize()}", color = Hue.mist, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
+            if (!pro && !shelf.alwaysFree) Text("Free deleting left this month: ${freeLeft.asSize()}", color = Hue.mist, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
             Button(
                 onClick = onDelete, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().height(52.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Hue.spark),
@@ -234,7 +233,7 @@ fun ShelfScreen(
 
 @Composable
 fun SettingsScreen(
-    keeper: Keeper, pro: Boolean, price: String?, proNote: String?, canChoices: Boolean,
+    pro: Boolean, price: String?, proNote: String?, canChoices: Boolean,
     onStarred: (Boolean) -> Unit, onRecent: (Int) -> Unit, onBuy: () -> Unit, onRestore: () -> Unit,
     onChoices: () -> Unit, onPrivacy: () -> Unit, starred: Boolean, recent: Int,
 ) {

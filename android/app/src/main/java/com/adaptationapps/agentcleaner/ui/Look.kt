@@ -83,10 +83,13 @@ fun Slab(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 
 private object LookCache : LruCache<Long, ImageBitmap>(160)
 
+/** Lets store-screenshot renders supply pictures without a media library. */
+object LookSource { var override: ((Shot) -> ImageBitmap?)? = null }
+
 @Composable
 fun Thumb(shot: Shot, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    val picture by produceState(LookCache.get(shot.id), shot.id) {
+    val picture by produceState(LookSource.override?.invoke(shot) ?: LookCache.get(shot.id), shot.id) {
         if (value == null) {
             value = withContext(Dispatchers.IO) { Gallery.look(ctx, shot, 256)?.asImageBitmap() }
             value?.let { LookCache.put(shot.id, it) }

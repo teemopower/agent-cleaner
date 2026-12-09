@@ -1,6 +1,13 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M40,46m-6,0a6,6 0,1 1,12,0a6,6 0,1 1,-12,0" />
-    <path android:fillColor="#FFFFFF" android:pathData="M68,46m-6,0a6,6 0,1 1,12,0a6,6 0,1 1,-12,0" />
-    <path android:fillColor="#F4852E" android:pathData="M44,66h20a3,3 0,0 1,0,6h-20a3,3 0,0 1,0,-6z" />
+    <!-- antenna -->
+    <path android:fillColor="#F6F2E9" android:pathData="M52.5,31h3v8h-3z" />
+    <path android:fillColor="#F4852E" android:pathData="M54,30m-4,0a4,4 0,1 1,8,0a4,4 0,1 1,-8,0" />
+    <!-- head -->
+    <path android:fillColor="#F6F2E9" android:pathData="M40,38h28a8,8 0,0 1,8,8v20a8,8 0,0 1,-8,8h-28a8,8 0,0 1,-8,-8v-20a8,8 0,0 1,8,-8z" />
+    <!-- eyes -->
+    <path android:fillColor="#1A221F" android:pathData="M45,52m-3.5,0a3.5,3.5 0,1 1,7,0a3.5,3.5 0,1 1,-7,0" />
+    <path android:fillColor="#1A221F" android:pathData="M63,52m-3.5,0a3.5,3.5 0,1 1,7,0a3.5,3.5 0,1 1,-7,0" />
+    <!-- mouth -->
+    <path android:fillColor="#F4852E" android:pathData="M46,62h16a2,2 0,0 1,0,4h-16a2,2 0,0 1,0,-4z" />
 </vector>
