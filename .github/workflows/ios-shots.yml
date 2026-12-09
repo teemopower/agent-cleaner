@@ -26,11 +26,15 @@ jobs:
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           APP=$(find ios/dd/Build/Products -name "AgentCleaner.app" -maxdepth 3 | head -1)
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl privacy "$DEV" grant photos com.adaptationapps.agentcleaner
+          for svc in all photos photos-add; do xcrun simctl privacy "$DEV" grant $svc com.adaptationapps.agentcleaner || true; done
           xcrun simctl addmedia "$DEV" media/*.jpg
           xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           mkdir -p shots
-          sleep 20
+          sleep 15
+          xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene agent; sleep 8
+          xcrun simctl terminate "$DEV" com.adaptationapps.agentcleaner
+          for svc in all photos photos-add; do xcrun simctl privacy "$DEV" grant $svc com.adaptationapps.agentcleaner || true; done
+          sleep 3
           for scene in agent review shelves swipe tools; do
             xcrun simctl launch "$DEV" com.adaptationapps.agentcleaner -scene $scene
             sleep 25
