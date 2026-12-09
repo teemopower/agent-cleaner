@@ -36,17 +36,21 @@ enum Gallery {
 
     /// Small, fast, blocking thumbnail for fingerprinting. Call off the main thread.
     static func speck(_ asset: PHAsset) -> CGImage? {
-        let ask = PHImageRequestOptions()
-        ask.isSynchronous = true
-        ask.deliveryMode = .fastFormat
-        ask.resizeMode = .fast
-        ask.isNetworkAccessAllowed = false
-        var found: CGImage?
-        PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 64, height: 64),
-                                              contentMode: .aspectFill, options: ask) { image, _ in
-            found = image?.cgImage
+        // The quick thumbnail is tried first; some items only answer the fuller request.
+        for mode in [PHImageRequestOptionsDeliveryMode.fastFormat, .highQualityFormat] {
+            let ask = PHImageRequestOptions()
+            ask.isSynchronous = true
+            ask.deliveryMode = mode
+            ask.resizeMode = .fast
+            ask.isNetworkAccessAllowed = false
+            var found: CGImage?
+            PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: 64, height: 64),
+                                                  contentMode: .aspectFill, options: ask) { image, _ in
+                found = image?.cgImage
+            }
+            if let found { return found }
         }
-        return found
+        return nil
     }
 
     static func assets(_ ids: [String]) -> [PHAsset] {

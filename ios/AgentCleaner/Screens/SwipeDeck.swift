@@ -58,7 +58,13 @@ struct SwipeDeck: View {
             .navigationTitle("Swipe")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showCounter) { Counter() }
-            .task { if queue.isEmpty { await deal() } }
+            .task {
+                // The library can take a moment to answer right after launch.
+                for _ in 0..<4 where queue.isEmpty {
+                    await deal()
+                    if queue.isEmpty { try? await Task.sleep(nanoseconds: 1_500_000_000) }
+                }
+            }
         }
     }
 
