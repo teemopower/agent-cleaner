@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
                 scout.afterDelete(p.first, p.second, pro)
                 Toast.makeText(this, "Freed ${p.first.sumOf { it.bytes }.asSize()}", Toast.LENGTH_SHORT).show()
                 tick++
+                com.adaptationapps.agentcleaner.engine.Ovation.afterCleanup(this, scout.keeper.lifetimeFreed)
             }
         }
 
